@@ -52,3 +52,18 @@ where u.id != 13986 -- axolotl
 group by 1, 2, 3, 4, 5, 10, 11, 12, c.id
 order by p.created_at desc;
 ```
+
+## Are new signups filling out their bio and skills?
+
+```
+select 
+  u.created_at, email, 
+  substring(bio, 0, 40) as bio, 
+  substring(string_agg(t.name, ' '), 0, 40) as tags 
+from users u 
+left join tags_users tu on u.id = tu.user_id 
+left join tags t on tu.tag_id = t.id 
+where 
+  u.id in (select user_id from communities_users where active=true) 
+group by u.id order by 1 desc limit 100;
+```
